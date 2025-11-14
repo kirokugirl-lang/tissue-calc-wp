@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ティッシュ計算ツール</title>
+<style>
+  body {
+    font-family: sans-serif;
+    margin: 20px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h2 {
+    margin-top: 24px;
+    font-size: 1.2em;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+  }
+  input {
+    width: 100%;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+  .button-container {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 48%;
+  }
+  .result {
+    margin-top: 25px;
+    background: #f7f7f7;
+    padding: 10px;
+    border-radius: 5px;
+  }
+  .note {
+    font-size: 0.85em;
+    color: #444;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<h1>ティッシュ計算ツール</h1>
+
+<h2>製品①</h2>
+<label>組数 <input type="number" id="set1" /></label>
+<label>パック数 <input type="number" id="pack1" /></label>
+<label>横(cm) <input type="number" id="w1" /></label>
+<label>縦(cm) <input type="number" id="h1" /></label>
+<label>価格(円) <input type="number" id="price1" /></label>
+
+<h2>製品②</h2>
+<label>組数 <input type="number" id="set2" /></label>
+<label>パック数 <input type="number" id="pack2" /></label>
+<label>横(cm) <input type="number" id="w2" /></label>
+<label>縦(cm) <input type="number" id="h2" /></label>
+<label>価格(円) <input type="number" id="price2" /></label>
+
+<div class="button-container">
+  <button onclick="calc()">結果を表示</button>
+  <button onclick="saveData()">保存する</button>
+</div>
+
+<div class="result" id="result"></div>
+
+<p class="note">本ツールの結果はあくまでも目安です。</p>
+
+<script>
+window.onload = function() {
+  const saved = JSON.parse(localStorage.getItem('tissueCalcData'));
+  if (saved) {
+    ['set1','pack1','w1','h1','price1','set2','pack2','w2','h2','price2']
+      .forEach(id => document.getElementById(id).value = saved[id] || '');
+    if (saved.resultHTML) document.getElementById('result').innerHTML = saved.resultHTML;
+  }
+};
+
+function calc() {
+  const set1 = Number(set1Input.value = document.getElementById('set1').value);
+  const pack1 = Number(document.getElementById('pack1').value);
+  const w1 = Number(document.getElementById('w1').value);
+  const h1 = Number(document.getElementById('h1').value);
+  const price1 = Number(document.getElementById('price1').value);
+
+  const set2 = Number(document.getElementById('set2').value);
+  const pack2 = Number(document.getElementById('pack2').value);
+  const w2 = Number(document.getElementById('w2').value);
+  const h2 = Number(document.getElementById('h2').value);
+  const price2 = Number(document.getElementById('price2').value);
+
+  if (!set1 || !pack1 || !w1 || !h1 || !price1 ||
+      !set2 || !pack2 || !w2 || !h2 || !price2) {
+    document.getElementById('result').innerHTML = '全ての項目を入力してください。';
+    return;
+  }
+
+  const area1 = w1 * h1 * 2;   // ★自動で横×縦×2
+  const area2 = w2 * h2 * 2;
+
+  const totalArea1 = set1 * pack1 * area1;
+  const totalArea2 = set2 * pack2 * area2;
+
+  const perYen1 = totalArea1 / price1;
+  const perYen2 = totalArea2 / price2;
+
+  let better;
+  if (perYen1 > perYen2) better = '製品①の方がコスパが良いです。';
+  else if (perYen2 > perYen1) better = '製品②の方がコスパが良いです。';
+  else better = 'どちらも同じコスパです。';
+
+  const html = `
+    総面積①: ${Math.round(totalArea1)} cm²<br>
+    総面積②: ${Math.round(totalArea2)} cm²<br>
+    1円あたり①: ${Math.round(perYen1)} cm²/円<br>
+    1円あたり②: ${Math.round(perYen2)} cm²/円<br>
+    ${better}
+  `;
+  document.getElementById('result').innerHTML = html;
+}
+
+function saveData() {
+  const ids = ['set1','pack1','w1','h1','price1','set2','pack2','w2','h2','price2'];
+  const data = {};
+  ids.forEach(id => data[id] = document.getElementById(id).value);
+  data.resultHTML = document.getElementById('result').innerHTML;
+
+  localStorage.setItem('tissueCalcData', JSON.stringify(data));
+  alert('データを保存しました。');
+}
+</script>
+</body>
+</html>
